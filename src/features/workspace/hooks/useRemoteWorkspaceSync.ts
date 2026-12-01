@@ -17,7 +17,6 @@ import {
   createSaaSTelemetryWorkspace,
 } from '../../../utils/sampleSchemas';
 import {
-  MERGED_SCHEMA_VIEW_ID,
   mergeSchemaFiles,
   splitDbmlIntoModuleFiles,
 } from '../../../utils/schemaModules';
@@ -227,47 +226,6 @@ export function useRemoteWorkspaceSync({
     );
   };
 
-  const handleSyncedGithubFile = (
-    link: GithubFileLink,
-    updatedDbml?: string,
-    layoutJson?: string
-  ) => {
-    const parsedLayout = layoutJson ? parseWorkspaceLayoutJson(layoutJson) : null;
-    updateActiveWorkspace((ws) => {
-      if (typeof updatedDbml === 'string') {
-        const effectiveDetailLevel = parsedLayout?.detailLevel || ws.detailLevel;
-        const nextParsed = parseDbml(updatedDbml);
-        const autoPos = computeAutoLayout(nextParsed, effectiveDetailLevel);
-        return {
-          ...ws,
-          dbml: updatedDbml,
-          detailLevel: effectiveDetailLevel,
-          tablePositions: parsedLayout
-            ? { ...autoPos, ...parsedLayout.tablePositions }
-            : autoPos,
-          groupMeta: parsedLayout ? parsedLayout.groupMeta : ws.groupMeta,
-          githubLink: link,
-        };
-      }
-      return {
-        ...ws,
-        githubLink: link,
-      };
-    });
-    if (typeof updatedDbml === 'string') {
-      setFocusFit();
-      showToast(
-        `Pulled latest ${link.path} from ${link.branch}${
-          parsedLayout ? ' + layout.json' : ''
-        }`
-      );
-    } else {
-      showToast(
-        `Pushed ${link.path} to ${link.owner}/${link.repo} (${link.branch})`
-      );
-    }
-  };
-
   const handleLoadGithubFolder = async (
     result: GithubFolderResult,
     openInNewWorkspace: boolean,
@@ -359,60 +317,6 @@ export function useRemoteWorkspaceSync({
     );
   };
 
-  const handleSyncedGithubFolder = (
-    repoLink: GithubRepoLink,
-    updatedFiles: SchemaModuleFile[],
-    replaceAll = false,
-    layoutJson?: string
-  ) => {
-    const parsedLayout = layoutJson ? parseWorkspaceLayoutJson(layoutJson) : null;
-    const merged = mergeSchemaFiles(updatedFiles, {
-      schemaFolder: repoLink.schemaFolder,
-    });
-    updateActiveWorkspace((ws) => {
-      const effectiveDetailLevel = parsedLayout?.detailLevel || ws.detailLevel;
-      const nextParsed = parseDbml(merged.mergedDbml);
-      const nextActive =
-        ws.activeSchemaFile === MERGED_SCHEMA_VIEW_ID ||
-        updatedFiles.some((f) => f.path === ws.activeSchemaFile)
-          ? ws.activeSchemaFile
-          : updatedFiles[0]?.path;
-      const computedPositions = replaceAll
-        ? parsedLayout
-          ? {
-              ...computeAutoLayout(nextParsed, effectiveDetailLevel),
-              ...parsedLayout.tablePositions,
-            }
-          : computeAutoLayout(nextParsed, effectiveDetailLevel)
-        : ws.tablePositions;
-      return {
-        ...ws,
-        schemaFiles: updatedFiles,
-        schemaFolder: repoLink.schemaFolder,
-        activeSchemaFile: nextActive,
-        dbml: merged.mergedDbml,
-        githubLink: undefined,
-        githubRepoLink: repoLink,
-        detailLevel: replaceAll ? effectiveDetailLevel : ws.detailLevel,
-        groupMeta:
-          replaceAll && parsedLayout ? parsedLayout.groupMeta : ws.groupMeta,
-        tablePositions: computedPositions,
-      };
-    });
-    if (replaceAll) {
-      setFocusFit();
-      showToast(
-        `Pulled ${updatedFiles.length} latest files from ${repoLink.schemaFolder}/ (${repoLink.branch})${
-          parsedLayout ? ' + layout.json' : ''
-        }`
-      );
-    } else {
-      showToast(
-        `Pushed ${repoLink.schemaFolder}/ modules to ${repoLink.owner}/${repoLink.repo} (${repoLink.branch})`
-      );
-    }
-  };
-
   const handleCreateBlankWorkspace = async (name: string) => {
     const starterDbml = `Project ${name.replace(/[^a-zA-Z0-9_]/g, '') || 'Schema'} {\n  database_type: 'PostgreSQL'\n}\n\nTable users [headercolor: #1e3a8a] {\n  id uuid [pk, not null]\n  email varchar(255) [unique, not null]\n  created_at timestamptz [default: \`now()\`]\n}\n\nTableGroup "Core Domain" [color: #2563EB] {\n  Note: 'Primary application entities'\n  users\n}\n`;
     const parsed = parseDbml(starterDbml);
@@ -465,9 +369,7 @@ export function useRemoteWorkspaceSync({
     handleImportDbml,
     handleLoadUrlResult,
     handleLoadGithubFile,
-    handleSyncedGithubFile,
     handleLoadGithubFolder,
-    handleSyncedGithubFolder,
     handleCreateBlankWorkspace,
     handleLoadSampleTelemetry,
     handleCreateModularWorkspace,
