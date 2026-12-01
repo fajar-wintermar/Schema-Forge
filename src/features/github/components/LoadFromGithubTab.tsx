@@ -6,7 +6,6 @@ import {
   GitBranch,
   Loader2,
   Search,
-  UploadCloud,
 } from 'lucide-react';
 import { GithubRepoInfo, GithubTreeFile } from '../../../services/api/remoteService';
 
@@ -33,7 +32,6 @@ interface LoadFromGithubTabProps {
   onChangeOpenInNewWorkspace: (val: boolean) => void;
   loadingFile: boolean;
   onLoadFile: () => void;
-  onSwitchToPushTab: () => void;
 }
 
 export const LoadFromGithubTab: React.FC<LoadFromGithubTabProps> = ({
@@ -59,7 +57,6 @@ export const LoadFromGithubTab: React.FC<LoadFromGithubTabProps> = ({
   onChangeOpenInNewWorkspace,
   loadingFile,
   onLoadFile,
-  onSwitchToPushTab,
 }) => {
   return (
     <div className="space-y-4">
@@ -74,18 +71,10 @@ export const LoadFromGithubTab: React.FC<LoadFromGithubTabProps> = ({
           </div>
         </div>
       ) : selectedRepo.isEmpty ? (
-        <div className="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400 space-y-3">
+        <div className="p-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
           <div>
             Repository <code className="font-mono font-semibold">{selectedRepo.full_name}</code> has no commits or branches to load yet.
           </div>
-          <button
-            type="button"
-            onClick={onSwitchToPushTab}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white"
-          >
-            <UploadCloud className="w-3.5 h-3.5" />
-            <span>Push Current Project to Initialize</span>
-          </button>
         </div>
       ) : (
         <>

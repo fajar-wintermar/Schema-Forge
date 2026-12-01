@@ -3,7 +3,6 @@ export interface GithubRepoMetadata {
   defaultBranch: string;
   isPrivate: boolean;
   htmlUrl: string;
-  canPush: boolean;
 }
 
 export interface GithubBranchSummary {
@@ -46,26 +45,6 @@ export interface GithubGistFileResult {
   rawUrl?: string;
 }
 
-export interface GithubInlineCommitFileInput {
-  cleanPath: string;
-  content: string;
-}
-
-export interface GithubCommitTreeResult {
-  commitSha: string;
-  commitUrl: string;
-  files: Array<{ path: string; sha: string; htmlUrl: string }>;
-}
-
-export interface GithubPullRequestResult {
-  number: number;
-  url: string;
-  title: string;
-  state: string;
-  headBranch: string;
-  baseBranch: string;
-}
-
 export interface IGithubGateway {
   getRepository(
     owner: string,
@@ -77,11 +56,6 @@ export interface IGithubGateway {
     repo: string,
     accessToken?: string
   ): Promise<GithubBranchSummary[]>;
-  isRepositoryEmpty(
-    owner: string,
-    repo: string,
-    accessToken?: string
-  ): Promise<boolean>;
   getRecursiveTree(
     owner: string,
     repo: string,
@@ -96,13 +70,6 @@ export interface IGithubGateway {
     ref?: string,
     accessToken?: string
   ): Promise<GithubFileResult>;
-  tryGetOptionalFileSha(
-    owner: string,
-    repo: string,
-    path: string,
-    ref: string,
-    accessToken?: string
-  ): Promise<string | undefined>;
   getGistFile(gistId: string): Promise<GithubGistFileResult | null>;
   batchReadBlobs(params: {
     owner: string;
@@ -118,89 +85,4 @@ export interface IGithubGateway {
     perPage: number;
     accessToken?: string;
   }): Promise<GithubCommitEntry[]>;
-  createInitialReadme(params: {
-    owner: string;
-    repo: string;
-    branch: string;
-    message: string;
-    content: string;
-    accessToken: string;
-  }): Promise<{ commitSha: string; commitUrl: string }>;
-  createBranchRef(params: {
-    owner: string;
-    repo: string;
-    newBranch: string;
-    baseSha: string;
-    accessToken: string;
-  }): Promise<void>;
-  getBranchHeadCommitSha(
-    owner: string,
-    repo: string,
-    branch: string,
-    accessToken: string
-  ): Promise<{ ok: true; sha: string } | { ok: false; status: number; message: string }>;
-  getCommitTreeSha(
-    owner: string,
-    repo: string,
-    commitSha: string,
-    accessToken: string
-  ): Promise<string>;
-  getTreeBlobShas(
-    owner: string,
-    repo: string,
-    treeSha: string,
-    accessToken: string
-  ): Promise<Map<string, string> | null>;
-  putSingleFile(params: {
-    owner: string;
-    repo: string;
-    path: string;
-    branch: string;
-    message: string;
-    content: string;
-    sha?: string;
-    accessToken: string;
-  }): Promise<{
-    sha: string;
-    path: string;
-    htmlUrl: string;
-    commitSha: string;
-    commitUrl: string;
-  }>;
-  putInitialBatchFirstFile(params: {
-    owner: string;
-    repo: string;
-    path: string;
-    branch: string;
-    message: string;
-    content: string;
-    accessToken: string;
-  }): Promise<{
-    path: string;
-    sha: string;
-    htmlUrl: string;
-    commitSha: string;
-    commitUrl: string;
-  }>;
-  commitInlineTree(params: {
-    owner: string;
-    repo: string;
-    targetBranch: string;
-    baseTreeSha: string;
-    parentCommitSha: string;
-    message: string;
-    files: GithubInlineCommitFileInput[];
-    accessToken: string;
-    refAdvanceErrorMessage: string;
-    conflictOn422?: boolean;
-  }): Promise<GithubCommitTreeResult>;
-  createPullRequest(params: {
-    owner: string;
-    repo: string;
-    title: string;
-    body: string;
-    head: string;
-    base: string;
-    accessToken: string;
-  }): Promise<GithubPullRequestResult>;
 }

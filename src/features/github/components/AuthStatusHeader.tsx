@@ -34,10 +34,10 @@ export const AuthStatusHeader: React.FC<AuthStatusHeaderProps> = ({
         <FolderGit2 className="w-5 h-5 text-slate-800 dark:text-slate-100" />
         <div>
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-50">
-            GitHub Repository Sync
+            GitHub (read-only)
           </h2>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Choose a specific repository first, then load or commit DBML files
+            Load DBML files or compare commits from a repository
           </p>
         </div>
       </div>
@@ -116,7 +116,7 @@ export const OAuthConfigNotice: React.FC<OAuthConfigNoticeProps> = ({
       <div className="flex items-start gap-2 font-semibold text-amber-800 dark:text-amber-200">
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
         <span>
-          GitHub OAuth credentials are not configured yet. You can still load public repositories and files below; to sign in and push commits, configure a GitHub OAuth App.
+          GitHub OAuth credentials are not configured yet. You can still load public repositories and files below; to sign in and load private repositories, configure a GitHub OAuth App.
         </span>
       </div>
       <div className="pl-6 space-y-1 text-[11px] text-amber-800/90 dark:text-amber-300/90">

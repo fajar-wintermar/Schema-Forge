@@ -2,18 +2,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   introspectSqliteToDbml,
   runSchemaCheck,
   runSchemaExport,
 } from '../../cli/cliCore';
-import { executeCreateGithubPullRequest } from '../../server/application/usecases/github/createPullRequest';
-import type { IGithubGateway } from '../../server/domain/gateways/IGithubGateway';
-import {
-  UnauthorizedError,
-  ValidationError,
-} from '../../shared/domain/errors';
 
 const require = createRequire(import.meta.url);
 const tempDirs: string[] = [];
@@ -123,100 +117,5 @@ describe('SchemaForge CLI core engine', () => {
     expect(pulled.dbml).toContain('Table members');
     expect(pulled.dbml).toContain('Ref: members.account_id > accounts.id');
     expect(pulled.driftMarkdown).toContain('members');
-  });
-});
-
-describe('executeCreateGithubPullRequest usecase', () => {
-  const createStubGateway = (): IGithubGateway => ({
-    getRepository: vi.fn(),
-    listBranches: vi.fn(),
-    isRepositoryEmpty: vi.fn(),
-    getRecursiveTree: vi.fn(),
-    getFileContents: vi.fn(),
-    tryGetOptionalFileSha: vi.fn(),
-    getGistFile: vi.fn(),
-    batchReadBlobs: vi.fn(),
-    listCommits: vi.fn(),
-    createInitialReadme: vi.fn(),
-    createBranchRef: vi.fn(),
-    getBranchHeadCommitSha: vi.fn(),
-    getCommitTreeSha: vi.fn(),
-    getTreeBlobShas: vi.fn(),
-    putSingleFile: vi.fn(),
-    putInitialBatchFirstFile: vi.fn(),
-    commitInlineTree: vi.fn(),
-    createPullRequest: vi.fn(async (p) => ({
-      number: 42,
-      url: `https://github.com/${p.owner}/${p.repo}/pull/42`,
-      title: p.title,
-      state: 'open',
-      headBranch: p.head,
-      baseBranch: p.base,
-    })),
-  });
-
-  it('creates a pull request when authorized and branches differ', async () => {
-    const gw = createStubGateway();
-    const res = await executeCreateGithubPullRequest({
-      githubGateway: gw,
-      accessToken: 'gho_test_token',
-      body: {
-        owner: 'acme',
-        repo: 'db-schema',
-        title: 'Add billing ledger',
-        body: '## Schema Diff',
-        head: 'feat/billing',
-        base: 'main',
-      },
-    });
-
-    expect(res.number).toBe(42);
-    expect(res.url).toBe('https://github.com/acme/db-schema/pull/42');
-    expect(gw.createPullRequest).toHaveBeenCalledOnce();
-  });
-
-  it('rejects unauthenticated requests and invalid or identical branches', async () => {
-    const gw = createStubGateway();
-
-    await expect(
-      executeCreateGithubPullRequest({
-        githubGateway: gw,
-        body: {
-          owner: 'acme',
-          repo: 'db',
-          title: 'PR',
-          head: 'feat',
-          base: 'main',
-        },
-      })
-    ).rejects.toThrow(UnauthorizedError);
-
-    await expect(
-      executeCreateGithubPullRequest({
-        githubGateway: gw,
-        accessToken: 'tok',
-        body: {
-          owner: 'acme',
-          repo: 'db',
-          title: 'PR',
-          head: 'main',
-          base: 'main',
-        },
-      })
-    ).rejects.toThrow(ValidationError);
-
-    await expect(
-      executeCreateGithubPullRequest({
-        githubGateway: gw,
-        accessToken: 'tok',
-        body: {
-          owner: 'acme',
-          repo: 'db',
-          title: 'PR',
-          head: 'bad branch name',
-          base: 'main',
-        },
-      })
-    ).rejects.toThrow(ValidationError);
   });
 });

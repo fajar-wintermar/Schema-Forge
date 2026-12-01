@@ -303,7 +303,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               }}
               aria-expanded={sourceMenuOpen}
               aria-haspopup="menu"
-              title="GitHub Sync, Open URL, and Import / Export"
+              title="Load from GitHub, Open URL, and Import / Export"
               className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
                 isGithubLinked && hasGithubChanges
                   ? 'border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-950/50'
@@ -343,7 +343,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <FolderGit2 className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2 font-medium">
-                      <span>GitHub Sync</span>
+                      <span>Load from GitHub</span>
                       {isGithubLinked && (
                         <span
                           className={`text-[10px] font-semibold ${
@@ -352,7 +352,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                               : 'text-emerald-600 dark:text-emerald-400'
                           }`}
                         >
-                          {hasGithubChanges ? 'Unpushed' : 'In sync'}
+                          {hasGithubChanges ? 'Edited locally' : 'Matches GitHub'}
                         </span>
                       )}
                     </div>

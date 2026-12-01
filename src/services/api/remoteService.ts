@@ -37,11 +37,6 @@ export type GithubFileResult = InferResponseType<
   200
 >;
 
-export type GithubInitBranchResult = InferResponseType<
-  (typeof apiClient.api.github)['init-branch']['$post'],
-  200
->;
-
 export type GithubFolderResult = InferResponseType<
   typeof apiClient.api.github.folder.$get,
   200
@@ -51,58 +46,6 @@ export type GithubCommitInfo = InferResponseType<
   typeof apiClient.api.github.commits.$get,
   200
 >['commits'][number];
-
-export type GithubPushResult = InferResponseType<
-  typeof apiClient.api.github.push.$post,
-  200
->;
-
-export type GithubBatchPushResult = InferResponseType<
-  (typeof apiClient.api.github)['push-batch']['$post'],
-  200
->;
-
-export type GithubPullRequestResult = InferResponseType<
-  (typeof apiClient.api.github)['create-pr']['$post'],
-  200
->;
-
-export interface GithubCreatePullRequestPayload {
-  owner: string;
-  repo: string;
-  head: string;
-  base: string;
-  title: string;
-  body?: string;
-}
-
-export interface GithubPushPayload {
-  owner: string;
-  repo: string;
-  path: string;
-  branch: string;
-  message: string;
-  content: string;
-  expectedSha?: string;
-  createNewBranch?: boolean;
-  newBranchName?: string;
-  forceWithLatestSha?: boolean;
-}
-
-export interface GithubBatchPushPayload {
-  owner: string;
-  repo: string;
-  branch: string;
-  message: string;
-  files: Array<{
-    path: string;
-    content: string;
-    expectedSha?: string;
-  }>;
-  createNewBranch?: boolean;
-  newBranchName?: string;
-  forceWithLatestSha?: boolean;
-}
 
 export async function fetchDbmlFromUrl(
   url: string,
@@ -150,20 +93,6 @@ export async function logoutGithub(): Promise<void> {
     throw await parseErrorResponse(res);
   }
   notifyAuthChanged();
-}
-
-export async function initGithubBranch(
-  owner: string,
-  repo: string,
-  branch = 'main'
-): Promise<GithubInitBranchResult> {
-  const res = await apiClient.api.github['init-branch'].$post({
-    json: { owner, repo, branch },
-  });
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-  return await res.json();
 }
 
 export async function getGithubRepoInfo(
@@ -251,42 +180,6 @@ export async function getGithubFolderFiles(
     { query: { owner, repo, branch, folder } },
     signal ? { init: { signal } } : undefined
   );
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-  return await res.json();
-}
-
-export async function pushGithubBatch(
-  payload: GithubBatchPushPayload
-): Promise<GithubBatchPushResult> {
-  const res = await apiClient.api.github['push-batch'].$post({
-    json: payload,
-  });
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-  return await res.json();
-}
-
-export async function pushGithubFile(
-  payload: GithubPushPayload
-): Promise<GithubPushResult> {
-  const res = await apiClient.api.github.push.$post({
-    json: payload,
-  });
-  if (!res.ok) {
-    throw await parseErrorResponse(res);
-  }
-  return await res.json();
-}
-
-export async function createGithubPullRequest(
-  payload: GithubCreatePullRequestPayload
-): Promise<GithubPullRequestResult> {
-  const res = await apiClient.api.github['create-pr'].$post({
-    json: payload,
-  });
   if (!res.ok) {
     throw await parseErrorResponse(res);
   }

@@ -785,9 +785,7 @@ export default function App() {
         onCloseOpenUrl={() => setOpenUrlOpen(false)}
         onCloseGithubModal={() => setGithubModalOpen(false)}
         onLoadGithubFile={remoteSync.handleLoadGithubFile}
-        onSyncedGithubFile={remoteSync.handleSyncedGithubFile}
         onLoadGithubFolder={remoteSync.handleLoadGithubFolder}
-        onSyncedGithubFolder={remoteSync.handleSyncedGithubFolder}
         onCloseWorkspacesModal={() => setWorkspacesModalOpen(false)}
         onSelectWorkspace={selectWorkspace}
         onCreateBlankWorkspace={remoteSync.handleCreateBlankWorkspace}

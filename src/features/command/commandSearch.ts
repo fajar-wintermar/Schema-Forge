@@ -351,9 +351,9 @@ export function buildCommandItems(params: {
     },
     {
       id: 'github',
-      title: 'Open GitHub Sync',
-      subtitle: 'Pull or push DBML files to GitHub repository',
-      tokens: 'git github pull push sync repo',
+      title: 'Load from GitHub',
+      subtitle: 'Load DBML files from a GitHub repository',
+      tokens: 'git github pull load import repo',
     },
     {
       id: 'shortcuts',
