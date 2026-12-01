@@ -569,7 +569,7 @@ describe('HTTP API routes', () => {
     });
   });
 
-  it('validates parameters, origin, and auth on /api/github read & write routes', async () => {
+  it('validates /api/github read routes and exposes no write routes', async () => {
     const env = await createApiEnv();
 
     const badRepoInfoRes = await api.fetch(
@@ -584,67 +584,24 @@ describe('HTTP API routes', () => {
     );
     expect(emptyFolderRes.status).toBe(400);
 
-    const badOriginPushRes = await api.fetch(
-      apiRequest('/api/github/push', {
-        method: 'POST',
-        origin: 'https://evil.example',
-        body: {
-          owner: 'acme',
-          repo: 'schema',
-          path: 'schema.dbml',
-          branch: 'main',
-          message: 'update',
-          content: 'Table a { id int }',
-        },
-      }),
-      env
-    );
-    expect(badOriginPushRes.status).toBe(403);
-
-    const unauthPushRes = await api.fetch(
-      apiRequest('/api/github/push', {
-        method: 'POST',
-        body: {
-          owner: 'acme',
-          repo: 'schema',
-          path: 'schema.dbml',
-          branch: 'main',
-          message: 'update',
-          content: 'Table a { id int }',
-        },
-      }),
-      env
-    );
-    expect(unauthPushRes.status).toBe(401);
-
-    const emptyBatchRes = await api.fetch(
-      apiRequest('/api/github/push-batch', {
-        method: 'POST',
-        body: {
-          owner: 'acme',
-          repo: 'schema',
-          branch: 'main',
-          message: 'update',
-          files: [],
-        },
-      }),
-      env
-    );
-    expect(emptyBatchRes.status).toBe(400);
-
-    const unauthPrRes = await api.fetch(
-      apiRequest('/api/github/create-pr', {
-        method: 'POST',
-        body: {
-          owner: 'acme',
-          repo: 'schema',
-          head: 'feat/db',
-          base: 'main',
-          title: 'Add table',
-        },
-      }),
-      env
-    );
-    expect(unauthPrRes.status).toBe(401);
+    // Writing to GitHub was removed from the web app: even a signed-in user
+    // must not be able to push, create branches, or open pull requests.
+    const aliceCookie = await createSessionCookie(ALICE);
+    for (const path of [
+      '/api/github/push',
+      '/api/github/push-batch',
+      '/api/github/init-branch',
+      '/api/github/create-pr',
+    ]) {
+      const res = await api.fetch(
+        apiRequest(path, {
+          method: 'POST',
+          cookie: aliceCookie,
+          body: { owner: 'acme', repo: 'schema', branch: 'main' },
+        }),
+        env
+      );
+      expect(res.status, path).toBe(404);
+    }
   });
 });

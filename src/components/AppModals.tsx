@@ -5,10 +5,7 @@ import {
 } from '../features/command/commandSearch';
 import {
   CloudAuthStatusResponse,
-  GithubFileLink,
-  GithubRepoLink,
   ParsedSchema,
-  SchemaModuleFile,
   TableGroupDef,
   ViewMode,
   WorkspaceProject,
@@ -113,20 +110,9 @@ interface AppModalsProps {
     openInNewWorkspace: boolean,
     layoutJson?: string
   ) => void;
-  onSyncedGithubFile: (
-    meta: GithubFileLink,
-    dbml?: string,
-    layoutJson?: string
-  ) => void;
   onLoadGithubFolder: (
     folderResult: GithubFolderResult,
     openInNewWorkspace: boolean,
-    layoutJson?: string
-  ) => void;
-  onSyncedGithubFolder: (
-    repoLink: GithubRepoLink,
-    files: SchemaModuleFile[],
-    replaceWorkspaceContent?: boolean,
     layoutJson?: string
   ) => void;
   onCloseWorkspacesModal: () => void;
@@ -180,9 +166,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
   onCloseOpenUrl,
   onCloseGithubModal,
   onLoadGithubFile,
-  onSyncedGithubFile,
   onLoadGithubFolder,
-  onSyncedGithubFolder,
   onCloseWorkspacesModal,
   onSelectWorkspace,
   onCreateBlankWorkspace,
@@ -275,9 +259,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
         <GitHubModal
           workspace={activeWorkspace}
           onLoadGithubFile={onLoadGithubFile}
-          onSyncedGithubFile={onSyncedGithubFile}
           onLoadGithubFolder={onLoadGithubFolder}
-          onSyncedGithubFolder={onSyncedGithubFolder}
           onClose={onCloseGithubModal}
         />
       )}

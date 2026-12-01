@@ -12,7 +12,6 @@ import {
   GithubFolderResult,
   GithubRepoInfo,
   GithubTreeFile,
-  initGithubBranch,
   logoutGithub,
   notifyAuthChanged,
 } from '../../../services/api/remoteService';
@@ -23,7 +22,7 @@ import { SCHEMAFORGE_LAYOUT_PATH } from '../../../utils/layoutSync';
 
 export interface UseGithubAuthAndRepoParams {
   workspace: WorkspaceProject;
-  tab: 'browse' | 'push' | 'migrations';
+  tab: 'browse' | 'migrations';
   onLoadGithubFile: (
     file: GithubFileResult,
     openInNewWorkspace: boolean,
@@ -36,8 +35,6 @@ export interface UseGithubAuthAndRepoParams {
   ) => void;
   onClose: () => void;
   onError: (msg: string | null) => void;
-  onClearPushFeedback: () => void;
-  onResetPushModeOnRepoChange: () => void;
 }
 
 export function useGithubAuthAndRepo({
@@ -47,8 +44,6 @@ export function useGithubAuthAndRepo({
   onLoadGithubFolder,
   onClose,
   onError,
-  onClearPushFeedback,
-  onResetPushModeOnRepoChange,
 }: UseGithubAuthAndRepoParams) {
   const linked = workspace.githubLink;
   const repoLinked = workspace.githubRepoLink;
@@ -69,9 +64,6 @@ export function useGithubAuthAndRepo({
   const [selectedBranch, setSelectedBranch] = useState<string>(
     repoLinked?.branch || linked?.branch || 'main'
   );
-  const [initBranchName, setInitBranchName] = useState('main');
-  const [initializingBranch, setInitializingBranch] = useState(false);
-  const [initBranchSuccess, setInitBranchSuccess] = useState<string | null>(null);
 
   const [treeFiles, setTreeFiles] = useState<GithubTreeFile[]>([]);
   const [treeLoading, setTreeLoading] = useState(false);
@@ -315,7 +307,6 @@ export function useGithubAuthAndRepo({
     await logoutGithub();
     setSelectedRepo(null);
     setTreeFiles([]);
-    setInitBranchSuccess(null);
     setAuthStatus((prev) =>
       prev ? { ...prev, connected: false, user: null } : prev
     );
@@ -324,8 +315,6 @@ export function useGithubAuthAndRepo({
   const handleSelectRepository = async (e: React.FormEvent) => {
     e.preventDefault();
     onError(null);
-    setInitBranchSuccess(null);
-    onClearPushFeedback();
 
     const parsed = parseGithubTargetInput(repoInput);
     if (!parsed) {
@@ -363,39 +352,7 @@ export function useGithubAuthAndRepo({
     setSelectedRepo(null);
     setTreeFiles([]);
     setSelectedFilePath('');
-    setInitBranchSuccess(null);
-    onClearPushFeedback();
     onError(null);
-    onResetPushModeOnRepoChange();
-  };
-
-  const handleCreateMainBranch = async () => {
-    if (!selectedRepo) return;
-    const cleanBranch = initBranchName.trim() || 'main';
-    setInitializingBranch(true);
-    onError(null);
-    setInitBranchSuccess(null);
-    try {
-      const res = await initGithubBranch(
-        selectedRepo.owner,
-        selectedRepo.repo,
-        cleanBranch
-      );
-      setInitBranchSuccess(
-        res.alreadyExists
-          ? `Branch "${res.branch}" already exists.`
-          : `Created "${res.branch}" branch in ${selectedRepo.full_name}.`
-      );
-      await loadRepoDetails(selectedRepo.owner, selectedRepo.repo, res.branch);
-    } catch (err) {
-      onError(
-        err instanceof Error
-          ? err.message
-          : `Failed to create "${cleanBranch}" branch.`
-      );
-    } finally {
-      setInitializingBranch(false);
-    }
   };
 
   const tryFetchOptionalLayoutJson = async (
@@ -542,10 +499,6 @@ export function useGithubAuthAndRepo({
     setRepoInput,
     selectedRepo,
     selectedBranch,
-    initBranchName,
-    setInitBranchName,
-    initializingBranch,
-    initBranchSuccess,
     treeFiles,
     treeLoading,
     fileSearch,
@@ -568,7 +521,6 @@ export function useGithubAuthAndRepo({
     handleLogout,
     handleSelectRepository,
     handleChangeRepository,
-    handleCreateMainBranch,
     handleLoadSelectedFile,
     handleLoadSelectedFolder,
     handleCopyCallback,

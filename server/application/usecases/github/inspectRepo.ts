@@ -8,7 +8,6 @@ export interface GithubRepoInfoData {
   default_branch: string;
   private: boolean;
   html_url: string;
-  canPush: boolean;
   branches: string[];
   isEmpty: boolean;
 }
@@ -52,7 +51,6 @@ export async function executeGetGithubRepoInfo(deps: {
     default_branch: repoMeta.defaultBranch,
     private: repoMeta.isPrivate,
     html_url: repoMeta.htmlUrl,
-    canPush: repoMeta.canPush,
     branches,
     isEmpty: branches.length === 0,
   };
