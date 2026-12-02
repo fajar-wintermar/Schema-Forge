@@ -1,7 +1,7 @@
 # SchemaForge — DBML Viewer, ER Diagrammer & Database Docs Studio
 <div>
 <img align="left" src="public/pwa-192x192.png" width="100">
-<b>SchemaForge</b> is an interactive DBML (Database Markup Language) editor, ER diagrammer, and engineering documentation studio built for teams working on complex, multi-domain schemas. It pairs a modular CodeMirror 6 DBML workspace with business-domain clustering, visual decluttering tools, dbdocs-style documentation, local-first encrypted IndexedDB persistence, optional Cloudflare D1 / SQLite cloud sync, shareable read-only schema links, and two-way GitHub repository synchronization—structured on a Clean Architecture core shared across Node.js, Cloudflare Workers, and Cloudflare Pages.
+<b>SchemaForge</b> is an interactive DBML (Database Markup Language) editor, ER diagrammer, and engineering documentation studio built for teams working on complex, multi-domain schemas. It pairs a modular CodeMirror 6 DBML workspace with business-domain clustering, visual decluttering tools, dbdocs-style documentation, local-first encrypted IndexedDB persistence, optional Cloudflare D1 / SQLite cloud sync, shareable read-only schema links, and read-only GitHub repository synchronization—structured on a Clean Architecture core shared across Node.js, Cloudflare Workers, and Cloudflare Pages.
 <br clear="left"/>
 <br clear="left"/>
 </div>
@@ -22,9 +22,9 @@
 
 ### Interactive ER Diagram, Visual Authoring & 150+ Table Virtualization
 - **150+ Table Canvas Virtualization**: Engineered for massive enterprise schemas with tile-quantized spatial viewport culling, 3-tier automatic Level-of-Detail (**Full / Compact / Minimal** LOD with an **Auto LOD** toggle), `requestAnimationFrame`-coalesced 60fps panning/zooming, `8%–200%` zoom range, and an **interactive click/drag Minimap** with distinct dashed collapsed `TableGroup` markers.
-- **Locked/Pinned Canvas Layouts & `.schemaforge/layout.json` Sync**: Toggle **Lock / Unlock Layout** in the canvas toolbar to freeze table/group/sticky coordinates against accidental drags (disabling auto-layout/reset while still allowing panning and table selection), and optionally sync pinned coordinates and collapsed group metadata in `.schemaforge/layout.json` during GitHub pulls and commits.
+- **Locked/Pinned Canvas Layouts & `.schemaforge/layout.json` Sync**: Toggle **Lock / Unlock Layout** in the canvas toolbar to freeze table/group/sticky coordinates against accidental drags (disabling auto-layout/reset while still allowing panning and table selection), and restore pinned coordinates and collapsed group metadata from `.schemaforge/layout.json` during GitHub imports (or export `.schemaforge/layout.json` via the CLI/Import-Export tools).
 - **Interactive Multi-Select, Alignment & Drag-to-Connect FKs**: Use **Box (`M`)** marquee selection or `Shift+Click` / `Shift+Drag` to select multiple tables, drag groups together with real-time **Snap Alignment Guides**, align/distribute via the floating **Multi-Select Alignment Bar**, and drag from any column row port handle to another column to insert a DBML `Ref:` automatically.
-- **Business-Domain Table Groups (`TableGroup`), Collapsible Containers & Ungrouped Filtering**: Cluster tables into functional domains, collapse/expand all or individual `TableGroup` containers (persisted in workspace `groupMeta`, or toggled ephemerally in read-only share links) to hide internal clutter and bundle cross-group references, assign shared core tables (e.g., `users`, `organizations`, `audit_logs`) to multiple domains simultaneously, reorder columns/tables, and filter visibility on the diagram canvas (`All Domains` vs. `Only Selected`, including dedicated filtering and visibility toggles for **Ungrouped** tables without affecting Docs).
+- **Business-Domain Table Groups (`TableGroup`), Collapsible Containers & Ungrouped Filtering**: Cluster tables into functional domains, collapse/expand all or individual `TableGroup` containers (persisted in workspace `groupMeta`, or toggled ephemerally in read-only share links) to hide internal clutter and bundle cross-group references, assign shared core tables (e.g., `users`, `organizations`, `audit_logs`) to multiple domains simultaneously, reorder columns/tables, and isolate domains on the diagram canvas (**Show only this domain** / `All Domains` vs. `Only Selected`, including **Ungrouped** tables) without filtering the Docs view.
 - **Focus Neighborhood Mode (`F`)**: Click any table to isolate its 1-hop upstream and downstream relationships while dimming unrelated tables, edges, groups, and sticky notes.
 - **Orthogonal & Curved Edge Routing**: Switch between curved Bézier connectors (`Curved`) and right-angle orthogonal routing (`Ortho`) on the canvas toolbar.
 - **Cross-Domain Edge Toggles & Cardinality Visibility**: Choose **Show**, **Bundle** (collapses edges between domain pairs into labeled summary trunks), or **Hide** on crowded multi-domain canvases, and use the **Foreign Key Cardinality** checkbox in Table Detail Visibility to show or hide `1` / `N` relationship labels.
@@ -51,7 +51,7 @@
 
 ### GitHub Import, CLI, ORM Converters & Scoped Export
 - **Load from GitHub (read-only)**: Sign in via GitHub OAuth, browse repositories/branches/files, load single `.dbml` files or multi-file `schema/*.dbml` folders (with optional `.schemaforge/layout.json` layout restoration), and compare **any two Git commits** (or a commit vs. Working Draft) to emit PostgreSQL/MySQL `ALTER` migrations. The web app does not write to GitHub; to review schema changes in pull requests, use the CLI and the PR workflow below.
-- **SchemaForge CLI & GitHub PR Action (`.github/workflows/schemaforge-pr.yml`)**: Run `npm run cli -- check`, `pull`, or `export` locally or in CI pipelines to validate modular `schema/**/*.dbml`, lint schema quality rules, compute docs coverage, flag breaking column/table drops against `--base`, introspect live SQLite databases via Node 22 `node:sqlite`, export HTML/Markdown/SVG/Mermaid/ORM bundles, and post/update automated PR diff comments.
+- **SchemaForge CLI & CI/CD Workflows (`.github/workflows/ci.yml`, `schemaforge-pr.yml`)**: Run `npm run cli -- check`, `pull`, or `export` locally or in CI pipelines to validate modular `schema/**/*.dbml`, lint schema quality rules, compute docs coverage, flag breaking column/table drops against `--base`, introspect live SQLite databases via Node 22 `node:sqlite`, export HTML/Markdown/SVG/Mermaid/ORM bundles, and post/update automated PR diff comments—paired with `.github/workflows/ci.yml` for continuous typechecking, 70 unit tests, Vite bundling, and Cloudflare Worker compatibility checks.
 - **View DBML from URL**: Load public `.dbml` files from raw URLs, GitHub `blob` URLs, or GitHub Gists via **Open URL** or `?url=<encoded_url>`.
 - **Multi-Format ORM / API Import & Scoped Domain Export**:
   - **Import**: DBML, PostgreSQL/MySQL/SQL DDL (`CREATE TABLE`, `ALTER TABLE ... FOREIGN KEY`), CSV column definitions, **Prisma (`schema.prisma`)**, **Drizzle TypeScript**, **OpenAPI 3.1 / JSON Schema**, and remote `.dbml` URLs.
@@ -60,7 +60,7 @@
 ### Architecture, Security & Production Hardening
 - **Clean Architecture & Shared Domain Kernel**: Framework-free `@shared/domain/*` kernel (DBML lexer/parser/mutators, GitHub target parser, share expiration rules, core schema types) consumed across both backend (`server/domain/`, `server/application/`, `server/infrastructure/`, `server/presentation/`) and frontend (`src/services/`, `src/hooks/`, `src/features/`, `src/components/`).
 - **Resilient Frontend State**: Root and feature-level React `ErrorBoundary` isolation, standardized async `loading`/`error`/`empty` states, and `AbortController` cancellation inside dedicated hooks (`src/hooks/` and `src/features/*/hooks/`) with zero direct network calls inside UI components.
-- **Hardened HTTP & Runtime Guarantees**: Startup Zod environment validation (`server/infrastructure/config/serverEnv.ts`), `@hono/zod-validator` request/header validation, `secureHeaders()`, explicit origin `cors()`, `hono-rate-limiter` + `bodyLimit()` (256 KB on auth/URL/AI routes; 10 MB on workspace routes), sanitized `app.onError`, SSRF-safe remote URL fetching, parameterized SQL queries, `/healthz` DB connectivity check, and graceful `SIGTERM`/`SIGINT` HTTP + DB shutdown.
+- **Hardened HTTP & Runtime Guarantees**: Startup Zod environment validation (`server/infrastructure/config/serverEnv.ts`, requiring a dedicated `SESSION_SECRET` in production), `@hono/zod-validator` request/header validation, `secureHeaders()`, explicit origin `cors()` + `Origin` enforcement on mutating routes, `HttpOnly`-only encrypted session cookies with 7-day server-side `iat` expiration & `revoked_sessions` logout invalidation, single-use cookie-bound OAuth `state` against login CSRF, `cloudRevision` optimistic concurrency (`409 Conflict`) & composite `(workspace_id, id)` owner-scoped version upserts, `hono-rate-limiter` + `bodyLimit()` (256 KB on auth/URL/AI routes; 10 MB on workspace routes), sanitized `app.onError`, SSRF-safe remote URL fetching (pure Web-Standard streaming byte caps on Cloudflare Workers + DNS-validated IP-pinned sockets on Node.js), parameterized D1/SQLite queries (staying under D1's 100-parameter statement limit via `json_each`), `/healthz` DB connectivity check, and graceful `SIGTERM`/`SIGINT` HTTP + DB shutdown.
 
 ### Product Tiering & Roadmap
 - See [`ROADMAP.md`](./ROADMAP.md) for current product assessment, **Essential** (local-first solo studio) vs. **Premium** (team, CI/CD & cloud platform) feature matrix, and upcoming engineering milestones.
@@ -78,9 +78,9 @@
 | **Icons** | [Lucide React](https://lucide.dev/) | Vector icons across editor, canvas, docs, and modals |
 | **API & Edge Backend** | [Hono 4](https://hono.dev/) (`hono`, `@hono/node-server`, `@hono/zod-validator`, `hono-rate-limiter`, `zod`) | Clean-Architecture `/api/*` + `/healthz` router running on Cloudflare Workers, Pages Functions, and Node.js |
 | **Cloud & Local Persistence** | [Cloudflare D1](https://developers.cloudflare.com/d1/) + `node:sqlite` + Browser IndexedDB | Local-first offline storage (`SchemaForgeLocalDB`) with optional cross-device D1/SQLite sync & sharing |
-| **Auth & Security** | GitHub OAuth + Web Crypto API (`crypto.subtle` AES-GCM) | Stateless encrypted `HttpOnly; Secure; SameSite=None; Partitioned` session cookies, strict CORS/origin checks, SSRF protection, and parameterized SQL |
-| **Shared Domain & Engine** | `@shared/domain/*` + `src/utils/` + `src/features/diagram/` | Shared DBML lexer/parser/mutators, quality linter, fuzzy search, semantic diffing, auto-layout, spatial virtualization/LOD, SQL/CSV converters, and SVG/PNG exporter |
-| **Automated Testing** | [Vitest 5](https://vitest.dev/) + [Playwright](https://playwright.dev/) | Unit tests (DBML parser, modular round-trips, diffs, SQL migrations, linter, canvas geometry/virtualization) + full browser E2E smoke suite |
+| **Auth & Security** | GitHub OAuth + Web Crypto API (`crypto.subtle` AES-GCM) | `HttpOnly` AES-GCM session cookies (7-day TTL + logout revocation), single-use OAuth state binding, strict CORS/origin checks, split Worker/Node SSRF guards, and parameterized SQL |
+| **Shared Domain & Engine** | `@shared/domain/*` + `src/utils/` + `src/features/diagram/` | Shared DBML lexer/parser/mutators, quality linter, fuzzy search, semantic diffing, auto-layout, spatial virtualization/LOD, tab safepoints, SQL/CSV/ORM converters, and SVG/PNG/HTML exporter |
+| **Automated Testing** | [Vitest 5](https://vitest.dev/) + [Playwright](https://playwright.dev/) | 14 unit test suites (70 tests covering API routes, server security, D1 persistence, DBML parser, modular round-trips, diffs, SQL migrations, linter, safepoints, canvas geometry/virtualization) + Playwright E2E smoke suite |
 
 ---
 
@@ -100,14 +100,17 @@
 ├── worker.ts                         # Cloudflare Worker entry point (/api/*, /healthz & ASSETS)
 ├── server.ts                         # Node.js launcher calling server/bootstrap/nodeServer.ts
 ├── .env.example                      # Environment variable template
+├── bun.lock                          # Bun dependency lockfile
 ├── .github/workflows/
-│   └── schemaforge-pr.yml            # CI workflow running schemaforge check on DBML pull requests
+│   ├── ci.yml                        # CI workflow running lint, 70 unit tests, Vite build & Worker bundle check
+│   └── schemaforge-pr.yml            # PR workflow running schemaforge check on DBML / layout changes
 ├── cli/
 │   ├── cliCore.ts                    # Pure CLI engine (check, breaking diff, node:sqlite pull, export, PR comments)
 │   └── schemaforge.ts                # CLI binary entrypoint (`npm run cli -- ...`)
 ├── migrations/
 │   ├── 0001_init.sql                 # Initial D1 schema (users, workspaces, versions, share_links)
-│   └── 0002_share_export_toggle.sql  # Per-share PNG/SVG diagram export toggle column
+│   ├── 0002_share_export_toggle.sql  # Per-share PNG/SVG diagram export toggle column
+│   └── 0003_security_hardening.sql   # Composite (workspace_id, id) version PK & revoked_sessions table
 ├── scripts/
 │   └── sync-migrations.mjs           # Reads migrations/*.sql and generates server/migrations/registry.ts
 ├── public/
@@ -146,7 +149,7 @@
 │   │   ├── persistence/
 │   │   │   ├── d1/                   # Cloudflare D1 repositories, row mappers & _schema_migrations auto-migrator
 │   │   │   └── sqlite/               # Node.js built-in node:sqlite adapter implementing D1DatabaseLike
-│   │   ├── remote/                   # Safe HTTP remote DBML fetcher with SSRF guards
+│   │   ├── remote/                   # Worker-safe SafeHttpRemoteFetcher & Node-only NodePinnedRemoteFetcher (DNS + socket pinning)
 │   │   └── security/                 # AES-GCM token cipher implementation
 │   └── presentation/
 │       └── http/
@@ -182,14 +185,18 @@
 │       ├── io/                       # Auto-layout, edge geometry, SQL/CSV/DBML converters, SQL ALTER migration generator, Markdown/HTML/PDF docs export (`docsExport.ts`, `docsMarkdownHtml.ts`), SVG/PNG export
 │       ├── autoLayout.ts             # Domain-aware & group-level auto-layout engine
 │       ├── codeHighlight.ts          # Unified syntax highlight entrypoint
+│       ├── docsCoverage.ts           # Documentation coverage calculator (tables, columns, domains)
 │       ├── importExport.ts           # Export orchestration helpers (PNG/SVG/SQL/CSV/DBML)
+│       ├── layoutSync.ts             # .schemaforge/layout.json serializer & parser
+│       ├── metadataTags.ts           # Structured @tag / [Tag] / Tags: metadata extractor
 │       ├── sampleSchemas.ts          # Built-in starter & modular SaaS telemetry schemas
 │       ├── schemaDiff.ts             # Semantic, index, FK, line-level diff & incremental SQL migration generator
 │       ├── schemaLinter.ts           # Schema Quality Linter (unindexed FKs, missing PKs, naming drift, nullable uniques, FK cycles)
 │       ├── schemaModules.ts          # Multi-file .dbml module splitting & merging helpers
+│       ├── tabSafepoints.ts          # Automatic Split/Diagram/Docs tab safepoint snapshots & view state
 │       └── urlSafety.ts              # Client URL & OAuth origin validation helpers
 └── tests/
-    ├── unit/                         # Vitest unit suites (parser, modules, diffs, SQL migrations, linter, canvas geometry & virtualization)
+    ├── unit/                         # 14 Vitest unit suites (API routes, server security, D1 persistence, DBML parser, modules, diffs, SQL migrations, linter, safepoints, canvas virtualization)
     └── e2e/                          # Playwright browser smoke tests (Editor, Diagram, Docs, Share, Linter/Canvas, 160-table Virtualization)
 ```
 
@@ -199,13 +206,13 @@
 
 ### Prerequisites
 
-- **Node.js** `>= 22.x` *(required for built-in `node:sqlite` used to emulate Cloudflare D1 locally during development)*
-- **npm** (or **bun**, lockfile included as `bun.lock`)
+- **Node.js** `>= 22.x` *(required for built-in `node:sqlite`; `>= 23.6.0` for running `node server.ts` directly in production)*
+- **Bun** (recommended; `bun.lock` included) or **npm**
 
 ### 1. Install Dependencies
 
 ```bash
-npm install
+bun install --frozen-lockfile
 ```
 
 ### 2. Configure Environment *(Optional for Local Editing / Required for GitHub OAuth & Cloud Sync)*
@@ -309,11 +316,11 @@ npm run build
 
 ### 2. Deploy to Cloudflare Workers + D1 (Recommended)
 
-`wrangler.jsonc` is preconfigured for **Cloudflare Workers with Static Assets** and **Cloudflare D1** (`run_worker_first: ["/api/*", "/healthz"]`, `not_found_handling: "single-page-application"`, and `migrations_dir: "migrations"`).
+`wrangler.jsonc` is preconfigured for **Cloudflare Workers with Static Assets** and **Cloudflare D1** (`run_worker_first: ["/api/*"]`, `not_found_handling: "single-page-application"`, and `migrations_dir: "migrations"`), with zero `node:*` imports in the Worker bundle (no `nodejs_compat` flag required).
 
 #### A. Provision D1 (if deploying a new fork/account)
 1. Create a D1 database (`npx wrangler d1 create schema-forge-db` or via **Cloudflare Dashboard → Storage & Databases → D1 SQL Database**) and set its `database_id` in `wrangler.jsonc` (or bind `DB` in Worker Settings).
-2. **SQL-Driven Automatic Migrations (`migrations/*.sql` → `_schema_migrations`)**: Simply add numbered `.sql` files in `migrations/` (e.g., `0003_add_feature.sql`). Running `npm run build` (including inside Cloudflare Workers Builds) automatically parses `migrations/*.sql` into `server/migrations/registry.ts`, and on the first request after deploy, pending migrations apply atomically and record themselves in `_schema_migrations`. You can also optionally run `npx wrangler d1 migrations apply schema-forge-db --remote` if using Wrangler CLI.
+2. **SQL-Driven Automatic Migrations (`migrations/*.sql` → `_schema_migrations`)**: Simply add numbered `.sql` files in `migrations/` (e.g., `0004_add_feature.sql`). Running `npm run build` (including inside Cloudflare Workers Builds) automatically parses `migrations/*.sql` into `server/migrations/registry.ts`, and on the first request after deploy, pending migrations apply atomically (with duplicate-`ADD COLUMN` resilience if `wrangler d1 migrations apply` was run externally) and record themselves in `_schema_migrations`. You can also optionally run `npx wrangler d1 migrations apply schema-forge-db --remote` if using Wrangler CLI.
 
 #### B. Configure Secrets & GitHub OAuth Callback
 Add the following **Variables and Secrets** in the Cloudflare Dashboard (**Worker → Settings → Variables and Secrets**) or via Wrangler CLI:
@@ -354,28 +361,28 @@ Register your production callback URL in **GitHub Developer Settings → OAuth A
 
 ### 4. Deploy with Node.js / Docker
 
-To self-host `server.ts` with Node.js `>= 22.x` (SQLite persistence is configured via `DATABASE_URL` or defaults to `.data/schema-forge.sqlite`, with `/healthz` health probing and graceful `SIGTERM`/`SIGINT` shutdown):
+To self-host `server.ts` with Node.js `>= 23.6.0` (SQLite persistence is configured via `DATABASE_URL` or defaults to `.data/schema-forge.sqlite`, with `/healthz` health probing and graceful `SIGTERM`/`SIGINT` shutdown):
 
 ```bash
-npm run build
+bun run build
 NODE_ENV=production SESSION_SECRET=replace-with-strong-secret npm start
 ```
 
 Example `Dockerfile`:
 
 ```dockerfile
-FROM node:22-alpine AS builder
+FROM oven/bun:1-alpine AS builder
 WORKDIR /app
-COPY package*.json ./
-RUN npm ci
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN bun run build
 
-FROM node:22-alpine
+FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=builder /app/package*.json ./
-RUN npm ci --omit=dev
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/migrations ./migrations
 COPY --from=builder /app/shared ./shared
